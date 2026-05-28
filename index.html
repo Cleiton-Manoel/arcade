@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arcade</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-glow"></div>
+
+    <div id="hub-container" class="game-container screen-active">
+      <h1>Menu jogos</h1>
+      <p class="subtitle">Escolha o jogo que deseja iniciar:</p>
+      <div class="mode-buttons">
+        <button class="mode-btn pvp-btn" onclick="abrirJogo('velha')">
+          <span class="icon">❌</span> Jogo da Velha (com IA)
+        </button>
+        <button class="mode-btn forca-select-btn" onclick="abrirJogo('forca')">
+          <span class="icon">💀</span> Jogo da Forca
+        </button>
+      </div>
+    </div>
+
+    <div id="menu-velha-container" class="game-container hidden">
+      <h1>Jogo da Velha</h1>
+      <p class="subtitle">Escolha o modo de jogo:</p>
+      <div class="mode-buttons">
+        <button class="mode-btn pvp-btn" onclick="escolherModoVelha('pvp')">
+          <span class="icon">👥</span> 1 VS 1
+        </button>
+        <button class="mode-btn pvc-btn" onclick="escolherModoVelha('pvc')">
+          <span class="icon">🤖</span> Contra a IA
+        </button>
+      </div>
+      <button class="back-hub-btn" onclick="voltarAoHub()">
+        ◀ Voltar ao menu
+      </button>
+    </div>
+
+    <div id="main-game-container" class="game-container hidden">
+      <div class="status-container">
+        <h1 id="status">Turno do X</h1>
+        <p id="mode-indicator" class="mode-indicator"></p>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-box x-team">
+          <span class="score-label">Jogador X</span>
+          <span id="score-x" class="score-number">0</span>
+        </div>
+        <div class="score-box ties">
+          <span class="score-label">Empates</span>
+          <span id="score-ties" class="score-number">0</span>
+        </div>
+        <div class="score-box o-team">
+          <span id="label-o" class="score-label">Jogador O</span>
+          <span id="score-o" class="score-number">0</span>
+        </div>
+      </div>
+
+      <div class="board">
+        <button class="cell" onclick="fazerJogadaVelha(0)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(1)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(2)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(3)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(4)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(5)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(6)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(7)"></button>
+        <button class="cell" onclick="fazerJogadaVelha(8)"></button>
+      </div>
+
+      <div class="controls-container">
+        <button
+          id="reset-btn"
+          class="action-btn primary-action"
+          onclick="reiniciarJogoVelha()"
+        >
+          <span>🔄 Nova Partida</span>
+        </button>
+        <button
+          id="clear-all-btn"
+          class="action-btn danger-action"
+          onclick="zerarTudoVelha()"
+        >
+          <span>🗑️ Zerar Placar</span>
+        </button>
+      </div>
+      <button id="back-menu-btn" onclick="voltarAoMenuVelha()">
+        Mudar Modo
+      </button>
+    </div>
+
+    <div id="forca-game-container" class="game-container hidden">
+      <h1>Jogo da Forca</h1>
+
+      <div class="dica-container">
+        <button id="tip-btn" class="tip-btn" onclick="mostrarDica()">
+          💡 Ver Dica
+        </button>
+        <p id="forca-dica" class="mode-indicator forca-dica-text hidden-tip">
+          Dica: ???
+        </p>
+      </div>
+
+      <div class="forca-canvas">
+        <pre id="forca-desenho">
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========</pre
+        >
+      </div>
+
+      <div id="forca-palavra-container" class="palavra-display"></div>
+      <p id="forca-status" class="forca-status-text">Tentativas restantes: 6</p>
+
+      <div id="teclado-container" class="teclado"></div>
+
+      <div class="controls-container" style="margin-top: 25px">
+        <button
+          id="forca-next-btn"
+          class="action-btn primary-action"
+          onclick="iniciarJogoForca()"
+        >
+          <span>🔄 Nova Palavra</span>
+        </button>
+        <button class="action-btn secondary-action" onclick="voltarAoHub()">
+          <span>volte ao menu</span>
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function abrirJogo(jogo) {
+        document.getElementById("hub-container").classList.add("hidden");
+        if (jogo === "velha") {
+          document
+            .getElementById("menu-velha-container")
+            .classList.remove("hidden");
+        } else if (jogo === "forca") {
+          document
+            .getElementById("forca-game-container")
+            .classList.remove("hidden");
+          iniciarJogoForca();
+        }
+      }
+
+      function voltarAoHub() {
+        document.getElementById("menu-velha-container").classList.add("hidden");
+        document.getElementById("forca-game-container").classList.add("hidden");
+        document.getElementById("main-game-container").classList.add("hidden");
+        document.getElementById("hub-container").classList.remove("hidden");
+      }
+
+      function voltarAoMenuVelha() {
+        document.getElementById("main-game-container").classList.add("hidden");
+        document
+          .getElementById("menu-velha-container")
+          .classList.remove("hidden");
+      }
+
+      /* ================= CÓDIGO JOGO DA VELHA ================= */
+      let chessboard = ["", "", "", "", "", "", "", "", ""];
+      let turn = "X";
+      let gameActive = true;
+      let gameMode = "";
+      let winsX = 0,
+        winsO = 0,
+        tiesNum = 0;
+
+      const winCombinations = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+      ];
+
+      function escolherModoVelha(modo) {
+        gameMode = modo;
+        document.getElementById("menu-velha-container").classList.add("hidden");
+        document
+          .getElementById("main-game-container")
+          .classList.remove("hidden");
+
+        if (modo === "pvc") {
+          document.getElementById("label-o").innerText = "Computador (O)";
+          document.getElementById("mode-indicator").innerText =
+            "Modo: Contra a Inteligência Artificial";
+        } else {
+          document.getElementById("label-o").innerText = "Jogador O";
+          document.getElementById("mode-indicator").innerText =
+            "Modo: 1 Jogador vs 1 Jogador";
+        }
+        zerarTudoVelha();
+      }
+
+      function fazerJogadaVelha(index) {
+        if (chessboard[index] !== "" || !gameActive) return;
+
+        chessboard[index] = turn;
+        atualizarQuadradoVisual(index, turn);
+
+        if (verificarResultadoVelha()) return;
+
+        if (gameMode === "pvc" && gameActive) {
+          turn = "O";
+          document.getElementById("status").innerText = "Pensando...";
+
+          setTimeout(() => {
+            let melhor = calcularMelhorJogadaVelha();
+            chessboard[melhor] = "O";
+            atualizarQuadradoVisual(melhor, "O");
+
+            if (!verificarResultadoVelha()) {
+              turn = "X";
+              document.getElementById("status").innerText = `Turno do ${turn}`;
+            }
+          }, 300);
+        } else {
+          turn = turn === "X" ? "O" : "X";
+          document.getElementById("status").innerText = `Turno do ${turn}`;
+        }
+      }
+
+      function atualizarQuadradoVisual(index, jogador) {
+        const cells = document.querySelectorAll(".cell");
+        cells[index].innerText = jogador;
+        cells[index].classList.add(jogador.toLowerCase());
+      }
+
+      function verificarResultadoVelha() {
+        let rodadaVencida = false;
+        for (let i = 0; i < winCombinations.length; i++) {
+          const condicao = winCombinations[i];
+          if (
+            chessboard[condicao[0]] === "" ||
+            chessboard[condicao[1]] === "" ||
+            chessboard[condicao[2]] === ""
+          )
+            continue;
+          if (
+            chessboard[condicao[0]] === chessboard[condicao[1]] &&
+            chessboard[condicao[1]] === chessboard[condicao[2]]
+          ) {
+            rodadaVencida = true;
+            const cells = document.querySelectorAll(".cell");
+            condicao.forEach((idx) => cells[idx].classList.add("winner-cell"));
+            break;
+          }
+        }
+
+        const statusTxt = document.getElementById("status");
+
+        if (rodadaVencida) {
+          statusTxt.innerText =
+            gameMode === "pvc" && turn === "O"
+              ? "O Computador Venceu!"
+              : `Jogador ${turn} Venceu!`;
+          statusTxt.classList.add("win-anim");
+          gameActive = false;
+          if (turn === "X") {
+            winsX++;
+            document.getElementById("score-x").innerText = winsX;
+          } else {
+            winsO++;
+            document.getElementById("score-o").innerText = winsO;
+          }
+          return true;
+        }
+        if (!chessboard.includes("")) {
+          statusTxt.innerText = "Deu Velha! Empate.";
+          tiesNum++;
+          document.getElementById("score-ties").innerText = tiesNum;
+          gameActive = false;
+          return true;
+        }
+        return false;
+      }
+
+      function reiniciarJogoVelha() {
+        chessboard = ["", "", "", "", "", "", "", "", ""];
+        turn = "X";
+        gameActive = true;
+        document.getElementById("status").innerText = "Turno do X";
+        document.getElementById("status").className = "";
+        document.querySelectorAll(".cell").forEach((c) => {
+          c.innerText = "";
+          c.className = "cell";
+        });
+      }
+
+      function zerarTudoVelha() {
+        reiniciarJogoVelha();
+        winsX = 0;
+        winsO = 0;
+        tiesNum = 0;
+        document.getElementById("score-x").innerText = "0";
+        document.getElementById("score-o").innerText = "0";
+        document.getElementById("score-ties").innerText = "0";
+      }
+
+      function calcularMelhorJogadaVelha() {
+        let melhorPontuacao = -Infinity,
+          jogada;
+        for (let i = 0; i < 9; i++) {
+          if (chessboard[i] === "") {
+            chessboard[i] = "O";
+            let pontuacao = minimaxVelha(chessboard, 0, false);
+            chessboard[i] = "";
+            if (pontuacao > melhorPontuacao) {
+              melhorPontuacao = pontuacao;
+              jogada = i;
+            }
+          }
+        }
+        return jogada;
+      }
+
+      function minimaxVelha(tab, prof, ehMax) {
+        let res = checkWinSimulado(tab);
+        if (res === "O") return 10 - prof;
+        if (res === "X") return prof - 10;
+        if (res === "Empate") return 0;
+        if (ehMax) {
+          let m = -Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (tab[i] === "") {
+              tab[i] = "O";
+              m = Math.max(minimaxVelha(tab, prof + 1, false), m);
+              tab[i] = "";
+            }
+          }
+          return m;
+        } else {
+          let m = Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (tab[i] === "") {
+              tab[i] = "X";
+              m = Math.min(minimaxVelha(tab, prof + 1, true), m);
+              tab[i] = "";
+            }
+          }
+          return m;
+        }
+      }
+      function checkWinSimulado(t) {
+        for (let i = 0; i < winCombinations.length; i++) {
+          const [a, b, c] = winCombinations[i];
+          if (t[a] && t[a] === t[b] && t[a] === t[c]) return t[a];
+        }
+        return !t.includes("") ? "Empate" : null;
+      }
+
+      /* ================= CÓDIGO JOGO DA FORCA ================= */
+      const bancoPalavras = [
+        { palavra: "PYTHON", dica: "Linguagem de Programação" },
+        { palavra: "COMPUTADOR", dica: "Dispositivo Eletrônico" },
+        { palavra: "JAVASCRIPT", dica: "Linguagem Web" },
+        { palavra: "BRADESCO", dica: "Instituição Bancária" },
+        { palavra: "DESENVOLVEDOR", dica: "Profissão de Tecnologia" },
+        { palavra: "FLASK", dica: "Framework do Python" },
+        { palavra: "CSS", dica: "Folha de Estilo para Web" },
+        { palavra: "ALGORITMO", dica: "Sequência de passos lógicos" },
+        { palavra: "INTERNET", dica: "Rede mundial de computadores" },
+        { palavra: "BANCO", dica: "Local onde se armazenam dados" },
+        {
+          palavra: "SERVIDOR",
+          dica: "Computador que fornece serviços na rede",
+        },
+        { palavra: "PROGRAMA", dica: "Conjunto de instruções executáveis" },
+        { palavra: "TECLADO", dica: "Periférico utilizado para digitar" },
+        { palavra: "MONITOR", dica: "Tela que exibe o sistema visual" },
+        {
+          palavra: "ROTEADOR",
+          dica: "Dispositivo que distribui o sinal de Wi-Fi",
+        },
+        { palavra: "SOFTWARE", dica: "A parte lógica do computador" },
+        { palavra: "HARDWARE", dica: "A parte física do computador" },
+        {
+          palavra: "SATECOITE",
+          dica: "Objeto na órbita da Terra usado para conexões",
+        },
+        { palavra: "HTML", dica: "Linguagem de marcação de texto para Web" },
+        { palavra: "LINUX", dica: "Sistema operacional de código aberto" },
+        { palavra: "WINDOWS", dica: "Sistema operacional da Microsoft" },
+        { palavra: "BACKUP", dica: "Cópia de segurança de arquivos" },
+        { palavra: "FIREWALL", dica: "Dispositivo de segurança de rede" },
+        { palavra: "FONTE", dica: "Código escrito por um programador" },
+        { palavra: "CACHORRO", dica: "O melhor amigo do homem" },
+        {
+          palavra: "ELEFANTE",
+          dica: "Mamífero terrestre de grande porte com tromba",
+        },
+        { palavra: "FLORESTA", dica: "Grande extensão de árvores e vegetação" },
+        { palavra: "GIRAFA", dica: "Animal de pescoço muito longo" },
+        { palavra: "OCEANO", dica: "Imensa massa de água salgada" },
+        {
+          palavra: "PASSARO",
+          dica: "Animal vertebrado que possui penas e asas",
+        },
+        { palavra: "TIGRE", dica: "Felino selvagem de pelagem listrada" },
+        { palavra: "PLANETA", dica: "Corpo celeste que orbita uma estrela" },
+        {
+          palavra: "ORQUIDEA",
+          dica: "Tipo de flor muito apreciada por colecionadores",
+        },
+        {
+          palavra: "DESERTO",
+          dica: "Região seca com pouca ou nenhuma vegetação",
+        },
+        { palavra: "CADEIRA", dica: "Móvel utilizado para sentar" },
+        { palavra: "CANETA", dica: "Objeto utilizado para escrever com tinta" },
+        { palavra: "RELOGIO", dica: "Dispositivo usado para medir o tempo" },
+        {
+          palavra: "MOCHILA",
+          dica: "Bolsa usada nas costas para carregar objetos",
+        },
+        { palavra: "GARRAFA", dica: "Recipiente usado para guardar líquidos" },
+        { palavra: "TELEFONE", dica: "Aparelho de comunicação a distância" },
+        { palavra: "CARRO", dica: "Veículo automotor de quatro rodas" },
+        { palavra: "BICICLETA", dica: "Veículo de duas rodas movido a pedal" },
+        { palavra: "CHAVE", dica: "Objeto usado para abrir fechaduras" },
+        {
+          palavra: "LIVRO",
+          dica: "Volume de folhas impressas com uma história",
+        },
+        { palavra: "BRASIL", dica: "O maior país da América do Sul" },
+        { palavra: "PORTUGAL", dica: "País europeu colonizador do Brasil" },
+        {
+          palavra: "ARGENTINA",
+          dica: "País vizinho do Brasil, rival no futebol",
+        },
+        {
+          palavra: "JAPAO",
+          dica: "País asiático conhecido como terra do sol nascente",
+        },
+        { palavra: "FRANCA", dica: "País europeu onde fica a Torre Eiffel" },
+        { palavra: "ITALIA", dica: "País europeu famoso pela pizza e massas" },
+        {
+          palavra: "CANADA",
+          dica: "País da América do Norte que tem a folha na bandeira",
+        },
+        {
+          palavra: "ALEMANHA",
+          dica: "País europeu conhecido pela engenharia e carros",
+        },
+        { palavra: "AUSTRALIA", dica: "País conhecido pelos cangurus" },
+        {
+          palavra: "EGITO",
+          dica: "País famoso pelas pirâmides e pelo Rio Nilo",
+        },
+        { palavra: "CHOCOLATE", dica: "Doce feito a partir do cacau" },
+        { palavra: "BANANA", dica: "Fruta amarela muito rica em potássio" },
+        {
+          palavra: "HAMBURGUER",
+          dica: "Sanduíche de carne circular muito famoso",
+        },
+        { palavra: "SORVETE", dica: "Sobremesa gelada de vários sabores" },
+        {
+          palavra: "MORANGO",
+          dica: "Fruta vermelha pequena com sementes por fora",
+        },
+      ];
+
+      let palavraEscolhida = "";
+      let dicaEscolhida = "";
+      let letrasAdivinhadas = [];
+      let erros = 0;
+      const maxErros = 6;
+
+      const estagiosForca = [
+        `  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========`,
+        `  +---+
+  |   |
+  O   |
+      |
+      |
+      |
+=========`,
+        `  +---+
+  |   |
+  O   |
+  |   |
+      |
+      |
+=========`,
+        `  +---+
+  |   |
+  O   |
+ /|   |
+      |
+      |
+=========`,
+        `  +---+
+  |   |
+  O   |
+ /|\\  |
+      |
+      |
+=========`,
+        `  +---+
+  |   |
+  O   |
+ /|\\  |
+ /    |
+      |
+=========`,
+        `  +---+
+  |   |
+  O   |
+ /|\\  |
+ / \\  |
+      |
+=========破`,
+      ];
+
+      function iniciarJogoForca() {
+        let sorteio =
+          bancoPalavras[Math.floor(Math.random() * bancoPalavras.length)];
+        palavraEscolhida = sorteio.palavra;
+        dicaEscolhida = sorteio.dica;
+        letrasAdivinhadas = [];
+        erros = 0;
+
+        // Reinicia a exibição da dica oculta
+        const textDica = document.getElementById("forca-dica");
+        textDica.innerText = `Dica: ${dicaEscolhida}`;
+        textDica.classList.add("hidden-tip");
+
+        const btnDica = document.getElementById("tip-btn");
+        btnDica.disabled = false;
+        btnDica.innerText = "💡 Ver Dica";
+        btnDica.classList.remove("tip-active");
+
+        document.getElementById("forca-status").innerText =
+          `Tentativas restantes: ${maxErros}`;
+        document.getElementById("forca-status").style.color = "#ffffff";
+        document.getElementById("forca-desenho").innerText = estagiosForca[0];
+
+        renderizarPalavraOculta();
+        gerarTecladoVirtual();
+      }
+
+      function mostrarDica() {
+        const textDica = document.getElementById("forca-dica");
+        const btnDica = document.getElementById("tip-btn");
+
+        textDica.classList.remove("hidden-tip");
+        btnDica.innerText = "✨ Dica Revelada";
+        btnDica.disabled = true;
+        btnDica.classList.add("tip-active");
+      }
+
+      function renderizarPalavraOculta() {
+        const container = document.getElementById("forca-palavra-container");
+        container.innerHTML = "";
+        for (let letra of palavraEscolhida) {
+          const span = document.createElement("span");
+          span.classList.add("letra-box");
+          if (letrasAdivinhadas.includes(letra)) {
+            span.innerText = letra;
+            span.classList.add("revelada");
+          } else {
+            span.innerText = "_";
+          }
+          container.appendChild(span);
+        }
+      }
+
+      function gerarTecladoVirtual() {
+        const container = document.getElementById("teclado-container");
+        container.innerHTML = "";
+        const letrasAlfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        for (let letra of letrasAlfabeto) {
+          const btn = document.createElement("button");
+          btn.innerText = letra;
+          btn.classList.add("key-btn");
+          btn.onclick = () => verificarLetra(letra, btn);
+          container.appendChild(btn);
+        }
+      }
+
+      function verificarLetra(letra, botao) {
+        botao.disabled = true;
+        if (palavraEscolhida.includes(letra)) {
+          letrasAdivinhadas.push(letra);
+          botao.classList.add("key-correct");
+          renderizarPalavraOculta();
+          checarVitoriaForca();
+        } else {
+          erros++;
+          botao.classList.add("key-wrong");
+          document.getElementById("forca-desenho").innerText =
+            estagiosForca[erros] || estagiosForca[maxErros];
+          document.getElementById("forca-status").innerText =
+            `Tentativas restantes: ${maxErros - erros}`;
+          checarDerrotaForca();
+        }
+      }
+
+      function checarVitoriaForca() {
+        let ganhou = true;
+        for (let letra of palavraEscolhida) {
+          if (!letrasAdivinhadas.includes(letra)) ganhou = false;
+        }
+        if (ganhou) {
+          document.getElementById("forca-status").innerText =
+            "Parabéns! Você venceu! 🎉";
+          document.getElementById("forca-status").style.color = "#22c55e";
+          bloquearTeclado();
+        }
+      }
+
+      function checarDerrotaForca() {
+        if (erros >= maxErros) {
+          document.getElementById("forca-status").innerText =
+            `Fim de Jogo! Palavra: ${palavraEscolhida}`;
+          document.getElementById("forca-status").style.color = "#ef4444";
+          letrasAdivinhadas = palavraEscolhida.split("");
+          renderizarPalavraOculta();
+          bloquearTeclado();
+        }
+      }
+
+      function bloquearTeclado() {
+        document
+          .querySelectorAll(".key-btn")
+          .forEach((btn) => (btn.disabled = true));
+        document.getElementById("tip-btn").disabled = true;
+      }
+    </script>
+  </body>
+</html>
